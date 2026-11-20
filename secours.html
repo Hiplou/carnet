@@ -506,7 +506,7 @@ const FAMILLES = [
   { groupe: "Gibier d'eau", key: "f_oie", label: "Oie cendrée", emoji: "🦆", sous: ["oie"] }
 ];
 function especeOf(k) { return ESPECES.find((e) => e.key === k) || { key: k, label: k, emoji: "🐾" }; }
-const APP_VERSION = "v4.40";
+const APP_VERSION = "v4.41";
 const PLAN_KEYS = ESPECES.filter((e) => e.key !== "autre").map((e) => e.key);
 function normPlan(pc) { pc = pc || {}; const out = {}; PLAN_KEYS.forEach((k) => { const d = pc[k] || {}; const defEnabled = (k === "chevreuil" || k === "sanglier" || k === "renard"); out[k] = { enabled: pc[k] ? !!d.enabled : defEnabled, mode: d.mode || (k === "chevreuil" ? "bracelets" : "proportionnel"), target: Number(d.target) || 0 }; }); return out; }
 function especeLabel(e) { if (e.espece === "autre") return e.especeLabel || "Autre"; const f = ESPECES.find((x) => x.key === e.espece); return f ? f.label : e.espece; }
@@ -4487,6 +4487,36 @@ if(DATA.orgName){try{document.title=DATA.orgName;}catch(e){}var pt=$("pickTitle"
 function setupRabatteurs(){me=null;setTimeout(function(){try{chatCharger();}catch(e){}},0);$("pick").style.display="none";$("appview").style.display="block";var hero=document.querySelector("#appview .hero");if(hero)hero.style.display="none";var fc=$("feedbackCard");if(fc)fc.style.display="none";var bk=$("back");if(bk)bk.style.display="";$("myName").textContent="🥁 Rabatteurs";$("subapp").textContent=fmtDate(DATA.date)+" — "+DATA.territoire;var mh=document.querySelector(".maphint");if(mh)mh.textContent="Vue d'ensemble des traques · lecture seule";buildTabs(0);renderAttribs();window.scrollTo(0,0);}
 renderPicker();fillLists();try{gpsInit();}catch(e){}try{chatInit();}catch(e){}var wb=document.getElementById("welcomeBtn");if(wb)wb.onclick=function(){var w=document.getElementById("welcome");if(w)w.style.display="none";};var rhb=document.getElementById("retourHelpBtn");if(rhb)rhb.onclick=function(){var r=document.getElementById("retourHelp");if(r)r.style.display="none";};
 if(DATA.image){var im=new Image();im.onload=function(){if(im.naturalWidth&&im.naturalHeight){AR=im.naturalWidth/im.naturalHeight;var mp=$("map");if(mp&&mp.innerHTML!=="")renderMap(MAP_I);}};im.src=DATA.image;}
+/* ---- Hors reseau : le telephone garde une copie de la page (programme /sw.js servi par le Worker) ---- */
+(function(){
+  try{
+    if(!("serviceWorker" in navigator)||!window.isSecureContext||location.pathname.indexOf("/b/")!==0)return;
+    var pth=location.pathname;while(pth.length>1&&pth.charAt(pth.length-1)==="/")pth=pth.slice(0,-1);
+    var cle=location.origin+pth;
+    navigator.serviceWorker.register("/sw.js").catch(function(){});
+    /* Premiere ouverture : la copie est faite tout de suite (sans attendre la visite suivante). */
+    if(window.caches&&!window.__HORS_LIGNE){
+      caches.open("cdc-pages-v1").then(function(c){return c.match(cle).then(function(deja){
+        if(deja)return;
+        return fetch(location.href,{credentials:"same-origin"}).then(function(rep){
+          if(!rep.ok)return;var h=new Headers(rep.headers);h.set("X-Enregistre",String(Date.now()));
+          return rep.blob().then(function(bl){return c.put(cle,new Response(bl,{status:200,headers:h}));});
+        });
+      });}).catch(function(){});
+    }
+  }catch(e){}
+})();
+(function(){
+  if(!window.__HORS_LIGNE)return;
+  var d=new Date(Number(window.__HORS_LIGNE)||Date.now());
+  var p2=function(n){return (n<10?"0":"")+n;};
+  var b=document.createElement("div");b.id="horsLigne";
+  b.style.cssText="position:sticky;top:0;z-index:60;background:#fef3c7;color:#78350f;border-bottom:1px solid #f59e0b;padding:10px 122px 10px 14px;min-height:44px;box-sizing:border-box;font-size:13px;line-height:1.35;text-align:left";
+  b.textContent="📴 Hors réseau — version enregistrée le "+p2(d.getDate())+"/"+p2(d.getMonth()+1)+" à "+d.getHours()+" h "+p2(d.getMinutes())+". Le GPS, le chat et l'envoi des retours reviendront avec le réseau.";
+  document.body.insertBefore(b,document.body.firstChild);
+  /* Le reseau revient : on recharge pour avoir la derniere version publiee. */
+  window.addEventListener("online",function(){setTimeout(function(){location.reload();},1500);});
+})();
 </scr` + `ipt></body></html>`;
 
 function generateSharedHtml(journee, terrain, participants, safety, fnUrl, orgName, userId, photosAnn, gpsActif, chatActif) {
