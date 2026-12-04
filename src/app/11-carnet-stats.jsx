@@ -58,6 +58,7 @@ function buildEmargementHtml(journee, terrain, participants) {
     + ".head h1{margin:0 0 4px;font-size:22px;color:#14532d}.head .sub{font-size:14px;color:#166534;font-weight:600;text-transform:capitalize}"
     + ".meta{display:flex;gap:24px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:#44403c}.meta b{color:#1c1917}"
     + ".note{font-size:11px;color:#78716c;margin:10px 2px 14px;line-height:1.4}"
+    + ".accord{border:2px solid #166534;border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px;font-weight:700;color:#14532d;background:#f0fdf4;text-align:center}"
     + "table{border-collapse:collapse;width:100%;font-size:12.5px}"
     + "th,td{border:1px solid #d6d3d1;padding:9px 8px;text-align:left;vertical-align:middle}"
     + "th{background:#166534;color:#fff;font-size:11px;text-transform:uppercase;letter-spacing:.03em}"
@@ -70,6 +71,7 @@ function buildEmargementHtml(journee, terrain, participants) {
     + "<div class='head'><h1>🦌 Feuille d'émargement</h1><div class='sub'>" + esc(df(journee.date)) + "</div>"
     + "<div class='meta'><span><b>Territoire :</b> " + esc(terrain ? terrain.name : "—") + "</span><span><b>Présents :</b> " + list.length + "</span></div></div>"
     + "<p class='note'>Chaque participant doit être titulaire d'un permis de chasser validé pour la saison en cours et d'une assurance responsabilité civile. Signature obligatoire avant le début de la battue.</p>"
+    + "<div class='accord'>✍️ Signer la feuille d'émargement vaut acceptation des consignes de sécurité.</div>"
     + "<table><thead><tr><th class='num'>#</th><th>Prénom &amp; nom</th><th>N° de permis</th><th>Validation saison</th><th>Assurance</th><th>Signature</th></tr></thead><tbody>" + rows + "</tbody></table>"
     + "<div class='foot'><span>Organisateur : _______________________</span><span>Fait le " + esc(df(journee.date)) + "</span></div>"
     + PIED_IMPRESSION + "</body></html>";
